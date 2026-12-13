@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Xiaomi Redmi Note 13 Pro 5G - Simulasi Termal & Ledakan Kartun</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body {
+    background: radial-gradient(circle at 50% 40%, #1b1e29 0%, #0d0f14 100%);
+    color: #f0f2f8;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  #canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #canvas:active {
+    cursor: grabbing;
+  }
+  .hud-header {
+    position: relative;
+    z-index: 10;
+    padding: 16px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
+  .device-badge {
+    background: rgba(20, 23, 32, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 10px 16px;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .device-badge h1 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #ffffff;
+  }
+  .device-badge p {
+    font-size: 11px;
+    color: #9ba3b5;
+    margin-top: 2px;
+  }
+  .status-pill {
+    background: rgba(20, 23, 32, 0.82);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 10px #22c55e;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .control-panel {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    width: min(92vw, 480px);
+    background: rgba(18, 21, 30, 0.86);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 16px 20px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  }
+  .temp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .temp-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #a4adc0;
+    font-weight: 600;
+  }
+  .temp-value {
+    font-size: 26px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #38bdf8;
+    transition: color 0.15s;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8 0%, #22c55e 25%, #facc15 55%, #f97316 80%, #ef4444 100%);
+    outline: none;
+    cursor: pointer;
+    margin-bottom: 14px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #111827;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+  }
+  .btn-group {
+    display: flex;
+    gap: 10px;
+  }
+  button {
+    flex: 1;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s, opacity 0.15s, background 0.2s;
+  }
+  button:active {
+    transform: scale(0.96);
+  }
+  .btn-stress {
+    background: linear-gradient(135deg, #f97316, #dc2626);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+  }
+  .btn-reset {
+    background: rgba(255, 255, 255, 0.1);
+    color: #f3f4f6;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .btn-reset:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .hint-text {
+    text-align: center;
+    font-size: 11px;
+    color: #8892a6;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hud-header">
+  <div class="device-badge">
+    <h1>Xiaomi Redmi Note 13 Pro 5G</h1>
+    <p>Midnight Black • Snapdragon 7s Gen 2 • 200MP OIS</p>
+  </div>
+  <div class="status-pill">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusText">Suhu Normal</span>
+  </div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<div class="control-panel">
+  <div class="temp-row">
+    <span class="temp-label">Suhu Prosesor (SoC)</span>
+    <span class="temp-value" id="tempDisplay">25 °C</span>
+  </div>
+  <input type="range" id="tempSlider" min="20" max="120" value="25" step="1">
+  <div class="btn-group">
+    <button class="btn-stress" id="btnStress">🔥 Stress Test (Auto Naik)</button>
+    <button class="btn-reset" id="btnReset">🔄 Rakit Ulang HP</button>
+  </div>
+  <div class="hint-text" id="hintText">Geser slider hingga 120 °C untuk memicu ledakan kartun!</div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const tempSlider = document.getElementById('tempSlider');
+  const tempDisplay = document.getElementById('tempDisplay');
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  const btnStress = document.getElementById('btnStress');
+  const btnReset = document.getElementById('btnReset');
+  const hintText = document.getElementById('hintText');
+
+  let W = 0, H = 0, dpr = 1;
+  let temp = 25;
+  let exploded = false;
+  let stressTesting = false;
+  let shakeTime = 0;
+  let flashAlpha = 0;
+  let audioCtx = null;
+
+  const flyingParts = [];
+  const smokeParticles = [];
+  const sparks = [];
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playExplosionSound() {
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+
+    // Sub-bass boom
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(24, now + 0.65);
+    gain.gain.setValueAtTime(0.45, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.72);
+
+    // White noise burst
+    const bufferSize = audioCtx.sampleRate * 0.55;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.16));
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    const nGain = audioCtx.createGain();
+    nGain.gain.setValueAtTime(0.4, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+    noise.connect(nGain);
+    nGain.connect(audioCtx.destination);
+    noise.start(now);
+  }
+
+  function playBoingSound(pitch = 1) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(220 * pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(480 * pitch, now + 0.08);
+    osc.frequency.exponentialRampToValueAtTime(180 * pitch, now + 0.18);
+    gain.gain.setValueAtTime(0.09, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function getPhoneGeometry() {
+    const maxH = Math.min(H * 0.56, 430);
+    const ph = Math.max(290, maxH);
+    const pw = ph * (74.2 / 161.2); // Rasio asli Redmi Note 13 Pro 5G
+    const cx = W * 0.5;
+    const cy = H * 0.44;
+    return { cx, cy, pw, ph, x: cx - pw / 2, y: cy - ph / 2 };
+  }
+
+  function roundRectPath(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function drawLens(c, lx, ly, radius, hasRidgedRing) {
+    // Outer metallic ring
+    c.save();
+    c.beginPath();
+    c.arc(lx, ly, radius, 0, Math.PI * 2);
+    c.fillStyle = '#181a20';
+    c.fill();
+    c.lineWidth = 2;
+    c.strokeStyle = '#4b5563';
+    c.stroke();
+
+    // Concentric ridged metallic bezel (khas Redmi Note 13 Pro 5G)
+    if (hasRidgedRing) {
+      for (let r = radius - 3; r > radius * 0.58; r -= 2.3) {
+        c.beginPath();
+        c.arc(lx, ly, r, 0, Math.PI * 2);
+        c.lineWidth = 0.8;
+        c.strokeStyle = 'rgba(209, 213, 219, 0.25)';
+        c.stroke();
+      }
+    }
+
+    // Inner dark housing
+    const innerR = radius * 0.55;
+    c.beginPath();
+    c.arc(lx, ly, innerR, 0, Math.PI * 2);
+    c.fillStyle = '#07080b';
+    c.fill();
+
+    // Glass optic reflection
+    const opticR = innerR * 0.68;
+    const grad = c.createRadialGradient(
+      lx - opticR * 0.3, ly - opticR * 0.3, 1,
+      lx, ly, opticR
+    );
+    grad.addColorStop(0, '#60a5fa');
+    grad.addColorStop(0.45, '#1e3a8a');
+    grad.addColorStop(1, '#090d16');
+    c.beginPath();
+    c.arc(lx, ly, opticR, 0, Math.PI * 2);
+    c.fillStyle = grad;
+    c.fill();
+
+    // Specular glint
+    c.beginPath();
+    c.arc(lx - opticR * 0.35, ly - opticR * 0.35, opticR * 0.24, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    c.fill();
+    c.restore();
+  }
+
+  function drawBackCover(c, x, y, pw, ph, heatRatio) {
+    c.save();
+    const cornerR = pw * 0.11;
+
+    // Frame samping metalik
+    roundRectPath(c, x - 2, y - 2, pw + 4, ph + 4, cornerR + 2);
+    c.fillStyle = '#2d323e';
+    c.fill();
+
+    // Bodi belakang kaca Midnight Black
+    const bodyGrad = c.createLinearGradient(x, y, x + pw, y + ph);
+    bodyGrad.addColorStop(0, '#1e2128');
+    bodyGrad.addColorStop(0.35, '#111318');
+    bodyGrad.addColorStop(0.7, '#0b0c10');
+    bodyGrad.addColorStop(1, '#191c24');
+
+    roundRectPath(c, x, y, pw, ph, cornerR);
+    c.fillStyle = bodyGrad;
+    c.fill();
+
+    // Pantulan kaca halus vertikal
+    c.save();
+    roundRectPath(c, x, y, pw, ph, cornerR);
+    c.clip();
+    const sheen = c.createLinearGradient(x, y, x + pw * 0.7, y);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.06)');
+    sheen.addColorStop(0.4, 'rgba(255,255,255,0.01)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = sheen;
+    c.fillRect(x, y, pw, ph);
+
+    // Pendaran panas prosesor menembus penutup belakang (posisi SoC di kanan modul kamera)
+    if (heatRatio > 0.05) {
+      const socX = x + pw * 0.69;
+      const socY = y + ph * 0.23;
+      const glowR = pw * (0.35 + heatRatio * 0.65);
+
+      const heatGrad = c.createRadialGradient(socX, socY, pw * 0.03, socX, socY, glowR);
+      const alphaCore = Math.min(0.95, heatRatio * 1.05);
+      const alphaMid = Math.min(0.75, heatRatio * 0.8);
+
+      if (heatRatio > 0.75) {
+        heatGrad.addColorStop(0, `rgba(255, 250, 200, ${alphaCore})`);
+        heatGrad.addColorStop(0.22, `rgba(255, 115, 0, ${alphaMid})`);
+        heatGrad.addColorStop(0.55, `rgba(220, 20, 20, ${heatRatio * 0.55})`);
+        heatGrad.addColorStop(1, 'rgba(180, 0, 0, 0)');
+      } else {
+        heatGrad.addColorStop(0, `rgba(255, 95, 10, ${alphaCore})`);
+        heatGrad.addColorStop(0.45, `rgba(220, 25, 25, ${alphaMid})`);
+        heatGrad.addColorStop(1, 'rgba(150, 0, 0, 0)');
+      }
+
+      c.globalCompositeOperation = 'lighter';
+      c.fillStyle = heatGrad;
+      c.fillRect(x, y, pw, ph);
+      c.globalCompositeOperation = 'source-over';
+
+      // Kotak siluet chip SoC membara di balik kaca saat sangat panas
+      if (heatRatio > 0.45) {
+        const chipSize = pw * 0.16;
+        c.fillStyle = `rgba(255, ${Math.round(180 - heatRatio * 120)}, 40, ${(heatRatio - 0.45) * 1.3})`;
+        roundRectPath(c, socX - chipSize / 2, socY - chipSize / 2, chipSize, chipSize, 4);
+        c.fill();
+
+        c.fillStyle = `rgba(255, 255, 255, ${(heatRatio - 0.45) * 1.4})`;
+        c.font = `bold ${Math.max(8, Math.round(pw * 0.045))}px monospace`;
+        c.textAlign = 'center';
+        c.fillText('SoC', socX, socY + 3);
+      }
+
+      // Retakan kaca termal saat > 95°C
+      if (heatRatio > 0.75) {
+        const crackAlpha = (heatRatio - 0.75) * 3.5;
+        c.strokeStyle = `rgba(255, 210, 150, ${Math.min(0.85, crackAlpha)})`;
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.moveTo(socX, socY);
+        c.lineTo(socX + pw * 0.16, socY - ph * 0.06);
+        c.lineTo(socX + pw * 0.24, socY - ph * 0.03);
+        c.moveTo(socX, socY);
+        c.lineTo(socX + pw * 0.12, socY + ph * 0.09);
+        c.lineTo(socX + pw * 0.19, socY + ph * 0.14);
+        c.moveTo(socX, socY);
+        c.lineTo(socX - pw * 0.08, socY + ph * 0.11);
+        c.stroke();
+      }
+    }
+    c.restore();
+
+    // Pulau Kamera (Camera Island) Rounded Square khas Redmi Note 13 Pro 5G
+    const pad = pw * 0.075;
+    const islX = x + pad;
+    const islY = y + pad;
+    const islW = pw * 0.54;
+    const islH = islW * 1.04;
+    const islR = islW * 0.18;
+
+    // Shadow pulau kamera
+    c.save();
+    c.shadowColor = 'rgba(0, 0, 0, 0.65)';
+    c.shadowBlur = 10;
+    c.shadowOffsetY = 3;
+    roundRectPath(c, islX, islY, islW, islH, islR);
+    c.fillStyle = '#151820';
+    c.fill();
+    c.restore();
+
+    // Border & garis dekoratif pemisah modul kamera khas Redmi Note 13 Pro 5G
+    roundRectPath(c, islX, islY, islW, islH, islR);
+    c.lineWidth = 1.5;
+    c.strokeStyle = '#374151';
+    c.stroke();
+
+    // Garis pemisah tipis antara kolom kiri (2 lensa besar) dan kolom kanan (flash + makro)
+    const splitX = islX + islW * 0.62;
+    c.beginPath();
+    c.moveTo(splitX, islY + 6);
+    c.lineTo(splitX, islY + islH - 6);
+    c.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    c.lineWidth = 1;
+    c.stroke();
+
+    // Garis horizontal tipis di bawah lensa atas
+    const midY = islY + islH * 0.5;
+    c.beginPath();
+    c.moveTo(islX + 6, midY);
+    c.lineTo(islX + islW - 6, midY);
+    c.stroke();
+
+    // 2 Lensa Besar di sisi kiri pulau kamera
+    const bigLensR = islW * 0.195;
+    const leftColX = islX + islW * 0.31;
+    drawLens(c, leftColX, islY + islH * 0.26, bigLensR, true);  // Utama 200MP OIS
+    drawLens(c, leftColX, islY + islH * 0.74, bigLensR, true);  // Ultra-wide 8MP
+
+    // Sisi kanan pulau kamera: LED Flash (atas), Makro 2MP (tengah), Teks 200MP OIS (bawah)
+    const rightColX = islX + islW * 0.80;
+
+    // LED Flash pill/circle
+    const flashY = islY + islH * 0.22;
+    const flashR = islW * 0.072;
+    c.beginPath();
+    c.arc(rightColX, flashY, flashR, 0, Math.PI * 2);
+    c.fillStyle = '#fef3c7';
+    c.fill();
+    c.lineWidth = 1.2;
+    c.strokeStyle = '#9ca3af';
+    c.stroke();
+
+    // Kamera Makro kecil
+    const macroY = islY + islH * 0.50;
+    const macroR = islW * 0.085;
+    drawLens(c, rightColX, macroY, macroR, false);
+
+    // Teks 200MP & OIS
+    c.fillStyle = '#9ca3af';
+    c.font = `700 ${Math.max(7, Math.round(islW * 0.072))}px sans-serif`;
+    c.textAlign = 'center';
+    c.fillText('200MP', rightColX, islY + islH * 0.76);
+    c.font = `500 ${Math.max(6, Math.round(islW * 0.058))}px sans-serif`;
+    c.fillText('OIS', rightColX, islY + islH * 0.87);
+
+    // Logo Redmi vertikal di kiri bawah
+    c.save();
+    c.translate(x + pw * 0.16, y + ph * 0.83);
+    c.rotate(-Math.PI / 2);
+    c.fillStyle = 'rgba(229, 231, 235, 0.78)';
+    c.font = `700 ${Math.max(12, Math.round(pw * 0.095))}px sans-serif`;
+    c.textAlign = 'center';
+    c.fillText('Redmi', 0, 0);
+    c.restore();
+
+    // Teks kecil 5G di bawah logo
+    c.save();
+    c.translate(x + pw * 0.16, y + ph * 0.915);
+    c.rotate(-Math.PI / 2);
+    c.fillStyle = 'rgba(156, 163, 175, 0.65)';
+    c.font = `600 ${Math.max(8, Math.round(pw * 0.055))}px sans-serif`;
+    c.textAlign = 'center';
+    c.fillText('5G', 0, 0);
+    c.restore();
+
+    // Tombol fisik samping kanan (Volume & Power)
+    c.fillStyle = '#374151';
+    roundRectPath(c, x + pw + 1, y + ph * 0.22, 3, ph * 0.13, 1.5);
+    c.fill();
+    roundRectPath(c, x + pw + 1, y + ph * 0.39, 3, ph * 0.075, 1.5);
+    c.fill();
+
+    c.restore();
+  }
+
+  function drawEmptyChassis(c, x, y, pw, ph) {
+    c.save();
+    const cornerR = pw * 0.11;
+    roundRectPath(c, x, y, pw, ph, cornerR);
+    c.fillStyle = '#14171f';
+    c.fill();
+    c.lineWidth = 3;
+    c.strokeStyle = '#374151';
+    c.stroke();
+
+    // Rongga internal hitam gosong bekas ledakan
+    roundRectPath(c, x + 8, y + 8, pw - 16, ph - 16, cornerR - 4);
+    c.fillStyle = '#090a0e';
+    c.fill();
+
+    // Jalur fleksibel & dudukan kosong
+    c.strokeStyle = '#1f2937';
+    c.lineWidth = 2;
+    c.strokeRect(x + pw * 0.16, y + ph * 0.36, pw * 0.68, ph * 0.48);
+
+    // Bekas gosong di area prosesor
+    const burn = c.createRadialGradient(
+      x + pw * 0.68, y + ph * 0.23, 4,
+      x + pw * 0.68, y + ph * 0.23, pw * 0.38
+    );
+    burn.addColorStop(0, 'rgba(0, 0, 0, 0.95)');
+    burn.addColorStop(0.5, 'rgba(55, 25, 10, 0.55)');
+    burn.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    c.fillStyle = burn;
+    c.fillRect(x, y, pw, ph);
+
+    c.fillStyle = '#4b5563';
+    c.font = 'bold 12px monospace';
+    c.textAlign = 'center';
+    c.fillText('RANGKA KOSONG', x + pw / 2, y + ph * 0.62);
+    c.restore();
+  }
+
+  function spawnExplosion() {
+    if (exploded) return;
+    exploded = true;
+    stressTesting = false;
+    btnStress.textContent = '💥 MELEDAK!';
+    flashAlpha = 1.0;
+    shakeTime = 0.65;
+    playExplosionSound();
+
+    const { cx, cy, pw, ph } = getPhoneGeometry();
+    flyingParts.length = 0;
+
+    const partDefs = [
+      { type: 'backcover', label: 'Back Cover', w: pw * 0.95, h: ph * 0.95, color: '#111318' },
+      { type: 'battery', label: 'Baterai 5100mAh', w: pw * 0.62, h: ph * 0.42, color: '#2563eb' },
+      { type: 'camera_mod', label: 'Modul 200MP OIS', w: pw * 0.46, h: pw * 0.46, color: '#1f2937' },
+      { type: 'soc', label: 'Snapdragon 7s Gen 2', w: 46, h: 46, color: '#dc2626' },
+      { type: 'ram', label: 'RAM LPDDR4X 8GB', w: 42, h: 28, color: '#10b981' },
+      { type: 'ufs', label: 'Storage UFS 256GB', w: 40, h: 30, color: '#8b5cf6' },
+      { type: 'pcb', label: 'Mainboard PCB', w: pw * 0.72, h: ph * 0.22, color: '#065f46' },
+      { type: 'coil', label: 'NFC & Copper Coil', w: 54, h: 54, color: '#d97706' },
+      { type: 'speaker', label: 'Bottom Speaker', w: 58, h: 26, color: '#4b5563' },
+      { type: 'usb', label: 'Port USB-C', w: 34, h: 24, color: '#9ca3af' },
+      { type: 'sim', label: 'SIM Tray', w: 36, h: 20, color: '#6b7280' },
+      { type: 'screw', label: 'Baut #1', w: 12, h: 12, color: '#e5e7eb' },
+      { type: 'screw', label: 'Baut #2', w: 12, h: 12, color: '#e5e7eb' },
+      { type: 'screw', label: 'Baut #3', w: 12, h: 12, color: '#e5e7eb' },
+      { type: 'ribbon', label: 'Kabel Fleksibel', w: 50, h: 14, color: '#f59e0b' }
+    ];
+
+    partDefs.forEach((p, idx) => {
+      const angle = (Math.PI * 2 * idx) / partDefs.length + (Math.random() - 0.5) * 0.4;
+      const speed = 380 + Math.random() * 520;
+      flyingParts.push({
+        ...p,
+        x: cx + (Math.random() - 0.5) * 30,
+        y: cy + (Math.random() - 0.5) * 30,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 220,
+        angle: Math.random() * Math.PI * 2,
+        vAngle: (Math.random() - 0.5) * 14,
+        bounce: 0.78 + Math.random() * 0.12
+      });
+    });
+
+    // Ledakan percikan api & asap kartun
+    for (let i = 0; i < 45; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 120 + Math.random() * 650;
+      sparks.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        life: 0.5 + Math.random() * 0.5,
+        maxLife: 1,
+        size: 3 + Math.random() * 5,
+        color: Math.random() > 0.4 ? '#facc15' : '#f97316'
+      });
+    }
+
+    for (let i = 0; i < 24; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 60 + Math.random() * 260;
+      smokeParticles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 40,
+        r: 18 + Math.random() * 28,
+        alpha: 0.85
+      });
+    }
+
+    hintText.textContent = 'Klik/sentuh komponen yang beterbangan untuk memantulkannya lagi!';
+  }
+
+  function resetPhone() {
+    exploded = false;
+    stressTesting = false;
+    temp = 25;
+    tempSlider.value = 25;
+    flyingParts.length = 0;
+    smokeParticles.length = 0;
+    sparks.length = 0;
+    btnStress.textContent = '🔥 Stress Test (Auto Naik)';
+    hintText.textContent = 'Geser slider hingga 120 °C untuk memicu ledakan kartun!';
+    updateUI();
+  }
+
+  function updateUI() {
+    const t = Math.round(temp);
+    tempDisplay.textContent = `${t} °C`;
+
+    if (exploded) {
+      tempDisplay.style.color = '#ef4444';
+      statusDot.style.background = '#ef4444';
+      statusDot.style.boxShadow = '0 0 12px #ef4444';
+      statusText.textContent = 'OVERHEAT MELEDAK!';
+    } else if (t < 45) {
+      tempDisplay.style.color = '#38bdf8';
+      statusDot.style.background = '#22c55e';
+      statusDot.style.boxShadow = '0 0 10px #22c55e';
+      statusText.textContent = 'Suhu Normal';
+    } else if (t < 80) {
+      tempDisplay.style.color = '#facc15';
+      statusDot.style.background = '#facc15';
+      statusDot.style.boxShadow = '0 0 10px #facc15';
+      statusText.textContent = 'Mulai Panas';
+    } else if (t < 110) {
+      tempDisplay.style.color = '#f97316';
+      statusDot.style.background = '#f97316';
+      statusDot.style.boxShadow = '0 0 12px #f97316';
+      statusText.textContent = 'Thermal Throttling!';
+    } else {
+      tempDisplay.style.color = '#ef4444';
+      statusDot.style.background = '#ef4444';
+      statusDot.style.boxShadow = '0 0 14px #ef4444';
+      statusText.textContent = 'BAHAYA KRITIS!';
+    }
+  }
+
+  tempSlider.addEventListener('input', (e) => {
+    initAudio();
+    if (exploded) return;
+    temp = parseFloat(e.target.value);
+    updateUI();
+    if (temp >= 120) {
+      spawnExplosion();
+    }
+  });
+
+  btnStress.addEventListener('click', () => {
+    initAudio();
+    if (exploded) {
+      resetPhone();
+    }
+    stressTesting = !stressTesting;
+    btnStress.textContent = stressTesting ? '⏸️ Jeda Stress Test' : '🔥 Stress Test (Auto Naik)';
+  });
+
+  btnReset.addEventListener('click', () => {
+    initAudio();
+    resetPhone();
+  });
+
+  // Interaksi klik/sentuh untuk menendang komponen yang beterbangan
+  canvas.addEventListener('pointerdown', (e) => {
+    initAudio();
+    if (!exploded) return;
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+
+    flyingParts.forEach((p, i) => {
+      const dist = Math.hypot(px - p.x, py - p.y);
+      if (dist < Math.max(p.w, p.h) * 0.75 + 25) {
+        p.vy = -480 - Math.random() * 260;
+        p.vx += (p.x - px) * 6 + (Math.random() - 0.5) * 200;
+        p.vAngle = (Math.random() - 0.5) * 18;
+        playBoingSound(0.8 + (i % 5) * 0.15);
+      }
+    });
+  });
+
+  function drawFlyingPart(c, p) {
+    c.save();
+    c.translate(p.x, p.y);
+    c.rotate(p.angle);
+
+    if (p.type === 'backcover') {
+      drawBackCover(c, -p.w / 2, -p.h / 2, p.w, p.h, 0.35);
+    } else if (p.type === 'battery') {
+      roundRectPath(c, -p.w / 2, -p.h / 2, p.w, p.h, 8);
+      c.fillStyle = '#1d4ed8';
+      c.fill();
+      c.lineWidth = 2;
+      c.strokeStyle = '#93c5fd';
+      c.stroke();
+      c.fillStyle = '#ffffff';
+      c.font = 'bold 10px sans-serif';
+      c.textAlign = 'center';
+      c.fillText('Li-Po 5100mAh', 0, -2);
+      c.fillStyle = '#fde047';
+      c.font = 'bold 9px sans-serif';
+      c.fillText('⚡ HIGH TEMP', 0, 11);
+    } else if (p.type === 'camera_mod') {
+      roundRectPath(c, -p.w / 2, -p.h / 2, p.w, p.h, 12);
+      c.fillStyle = '#1f2937';
+      c.fill();
+      c.strokeStyle = '#6b7280';
+      c.lineWidth = 2;
+      c.stroke();
+      drawLens(c, -p.w * 0.18, -p.h * 0.22, p.w * 0.19, true);
+      drawLens(c, -p.w * 0.18, p.h * 0.22, p.w * 0.19, true);
+      drawLens(c, p.w * 0.24, 0, p.w * 0.09, false);
+    } else if (p.type === 'soc') {
+      roundRectPath(c, -p.w / 2, -p.h / 2, p.w, p.h, 6);
+      c.fillStyle = '#ef4444';
+      c.fill();
+      c.strokeStyle = '#fef08a';
+      c.lineWidth = 2;
+      c.stroke();
+      c.fillStyle = '#fff';
+      c.font = 'bold 9px monospace';
+      c.textAlign = 'center';
+      c.fillText('7s Gen2', 0, 3);
+    } else if (p.type === 'pcb') {
+      roundRectPath(c, -p.w / 2, -p.h / 2, p.w, p.h, 6);
+      c.fillStyle = '#065f46';
+      c.fill();
+      c.strokeStyle = '#34d399';
+      c.lineWidth = 1.5;
+      c.stroke();
+      // Jalur emas PCB
+      c.fillStyle = '#fbbf24';
+      c.fillRect(-p.w * 0.35, -p.h * 0.2, 16, 12);
+      c.fillRect(p.w * 0.1, -p.h * 0.25, 22, 14);
+    } else if (p.type === 'coil') {
+      c.beginPath();
+      c.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+      c.strokeStyle = '#f59e0b';
+      c.lineWidth = 4;
+      c.stroke();
+      c.beginPath();
+      c.arc(0, 0, p.w / 3, 0, Math.PI * 2);
+      c.stroke();
+    } else if (p.type === 'screw') {
+      c.beginPath();
+      c.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+      c.fillStyle = '#d1d5db';
+      c.fill();
+      c.strokeStyle = '#4b5563';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(-3, 0); c.lineTo(3, 0);
+      c.moveTo(0, -3); c.lineTo(0, 3);
+      c.stroke();
+    } else {
+      roundRectPath(c, -p.w / 2, -p.h / 2, p.w, p.h, 5);
+      c.fillStyle = p.color;
+      c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.4)';
+      c.lineWidth = 1.2;
+      c.stroke();
+    }
+
+    // Label kecil kartun di bawah komponen
+    if (p.type !== 'screw' && p.type !== 'backcover') {
+      c.rotate(-p.angle);
+      c.fillStyle = 'rgba(255,255,255,0.85)';
+      c.font = 'bold 10px sans-serif';
+      c.textAlign = 'center';
+      c.fillText(p.label, 0, p.h / 2 + 13);
+    }
+    c.restore();
+  }
+
+  let lastTime = performance.now();
+
+  function loop(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+
+    if (stressTesting && !exploded) {
+      temp += 22 * dt;
+      if (temp >= 120) {
+        temp = 120;
+        tempSlider.value = 120;
+        updateUI();
+        spawnExplosion();
+      } else {
+        tempSlider.value = Math.round(temp);
+        updateUI();
+      }
+    }
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Aura panas latar belakang
+    const heatRatio = Math.max(0, Math.min(1, (temp - 20) / 100));
+    const { cx, cy, pw, ph, x, y } = getPhoneGeometry();
+
+    if (heatRatio > 0.1 && !exploded) {
+      const bgGlow = ctx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(pw, ph) * 1.1);
+      bgGlow.addColorStop(0, `rgba(239, 68, 68, ${heatRatio * 0.25})`);
+      bgGlow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Kamera bergetar saat suhu > 85°C atau saat meledak
+    ctx.save();
+    if (!exploded && temp > 85) {
+      const intensity = ((temp - 85) / 35) * 5.5;
+      ctx.translate((Math.random() - 0.5) * intensity, (Math.random() - 0.5) * intensity);
+    } else if (shakeTime > 0) {
+      shakeTime -= dt;
+      const mag = shakeTime * 28;
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    if (!exploded) {
+      drawBackCover(ctx, x, y, pw, ph, heatRatio);
+
+      // Kepulan asap kecil saat > 90°C
+      if (temp > 90 && Math.random() < 0.45) {
+        smokeParticles.push({
+          x: x + pw * 0.69 + (Math.random() - 0.5) * 24,
+          y: y + ph * 0.23,
+          vx: (Math.random() - 0.5) * 35,
+          vy: -45 - Math.random() * 50,
+          r: 8 + Math.random() * 10,
+          alpha: 0.45
+        });
+      }
+    } else {
+      drawEmptyChassis(ctx, x, y, pw, ph);
+    }
+    ctx.restore();
+
+    // Update & gambar asap
+    for (let i = smokeParticles.length - 1; i >= 0; i--) {
+      const s = smokeParticles[i];
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.r += 22 * dt;
+      s.alpha -= 0.45 * dt;
+      if (s.alpha <= 0) {
+        smokeParticles.splice(i, 1);
+        continue;
+      }
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(180, 185, 195, ${s.alpha})`;
+      ctx.fill();
+    }
+
+    // Update & gambar percikan api
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const sp = sparks[i];
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.vy += 600 * dt;
+      sp.life -= dt;
+      if (sp.life <= 0) {
+        sparks.splice(i, 1);
+        continue;
+      }
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2);
+      ctx.fillStyle = sp.color;
+      ctx.fill();
+    }
+
+    // Update & gambar fisika memantul komponen internal saat meledak
+    if (exploded) {
+      const gravity = 820;
+      const bottomLimit = H - 145; // Batas atas panel kontrol
+
+      flyingParts.forEach((p, idx) => {
+        p.vy += gravity * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.angle += p.vAngle * dt;
+
+        const halfW = p.w * 0.45;
+        const halfH = p.h * 0.45;
+        let bounced = false;
+
+        if (p.x - halfW < 10) {
+          p.x = 10 + halfW;
+          p.vx = Math.abs(p.vx) * p.bounce;
+          p.vAngle *= -0.85;
+          bounced = true;
+        } else if (p.x + halfW > W - 10) {
+          p.x = W - 10 - halfW;
+          p.vx = -Math.abs(p.vx) * p.bounce;
+          p.vAngle *= -0.85;
+          bounced = true;
+        }
+
+        if (p.y - halfH < 10) {
+          p.y = 10 + halfH;
+          p.vy = Math.abs(p.vy) * p.bounce;
+          bounced = true;
+        } else if (p.y + halfH > bottomLimit) {
+          p.y = bottomLimit - halfH;
+          p.vy = -Math.abs(p.vy) * p.bounce;
+          p.vx *= 0.92;
+          p.vAngle *= 0.88;
+          if (Math.abs(p.vy) > 65) bounced = true;
+        }
+
+        if (bounced && Math.hypot(p.vx, p.vy) > 140) {
+          playBoingSound(0.75 + (idx % 6) * 0.12);
+        }
+
+        drawFlyingPart(ctx, p);
+      });
+    }
+
+    // Flash putih ledakan
+    if (flashAlpha > 0) {
+      ctx.fillStyle = `rgba(255, 250, 230, ${flashAlpha})`;
+      ctx.fillRect(0, 0, W, H);
+      flashAlpha -= 2.4 * dt;
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  updateUI();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
