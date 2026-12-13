@@ -1058,6 +1058,75 @@ nav {
     -webkit-text-fill-color: transparent;
 }
 
+.hero-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 14px;
+    animation: heroTitlePop 0.65s 0.08s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.hero-sim-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: var(--r-pill);
+    background: var(--surface-container-high);
+    border: 1px solid var(--outline-variant);
+    color: var(--on-surface);
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+    transition: transform 0.25s var(--ease-bouncy), border-color 0.2s var(--ease), background-color 0.2s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.hero-sim-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    background: var(--surface-container-highest);
+    border-color: rgba(249, 115, 22, 0.55);
+    box-shadow: 0 10px 24px -4px rgba(249, 115, 22, 0.28);
+}
+
+.hero-sim-btn:active {
+    transform: scale(0.97);
+}
+
+.hero-sim-icon {
+    color: #f97316;
+    flex-shrink: 0;
+}
+
+.hero-sim-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    background: rgba(249, 115, 22, 0.16);
+    color: #fb923c;
+    border: 1px solid rgba(249, 115, 22, 0.3);
+}
+
+html[data-theme="light"] .hero-sim-tag {
+    color: #c2410c;
+    background: rgba(249, 115, 22, 0.14);
+}
+
+.hero-sim-arrow {
+    color: var(--on-surface-variant);
+    transition: transform 0.22s var(--ease-bouncy);
+}
+
+.hero-sim-btn:hover .hero-sim-arrow {
+    transform: translateX(3px);
+    color: var(--on-surface);
+}
+
 /* ==========================================================================
    Filter & Search Hub
    ========================================================================== */
