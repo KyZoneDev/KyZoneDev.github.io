@@ -35,6 +35,7 @@ const YTTA_DEBUG_PIN = '1225';
 // Date utility: convert GMT+8 date string safely
 function getGMT8Target(dateStr) {
     if (!dateStr) return new Date();
+    if (String(dateStr).includes('T')) return new Date(dateStr); // timestamp GitHub
     const parts = String(dateStr).trim().replace(/\//g, '-').split('-');
     if (parts.length === 3) {
         const y = parts[0];
@@ -298,13 +299,16 @@ function preloadAssets() {
 }
 
 // Application Initialization
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     preloadAssets();
 
     // Aggregate ROM datasets
     window.romData = [];
     if (window.earthData) window.romData = window.romData.concat(window.earthData);
     if (window.garnetData) window.romData = window.romData.concat(window.garnetData);
+    // Buang entri kosong, lalu tambahkan rilis kernel dari GitHub
+    window.romData = window.romData.filter(item => item && item.id);
+    if (window.loadKernelReleases) window.romData = window.romData.concat(await window.loadKernelReleases());
     
 
     window.romData.forEach(item => {
