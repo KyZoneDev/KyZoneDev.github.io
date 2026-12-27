@@ -611,7 +611,7 @@ function renderCategoryFilters() {
             ? visibleData.length
             : visibleData.filter(r => r.category === cat).length;
         const activeClass = currentCategory === cat ? 'active' : '';
-        const label = cat === 'All' ? 'All ROMs' : cat;
+        const label = cat === 'All' ? 'All' : cat;
         catHtml += `<button class="filter-btn ${activeClass}" onclick="setCategory('${cat}')">${label} <span style="opacity: 0.75; font-size: 0.78rem; margin-left: 4px;">(${count})</span></button>`;
     });
 
@@ -634,7 +634,7 @@ function renderROMCards() {
     if (!window.romData || !Array.isArray(window.romData)) {
         container.innerHTML = `
             <div style="grid-column: 1 / -1; padding: 30px; background: rgba(244, 63, 94, 0.1); border: 1px dashed var(--danger); border-radius: 12px; text-align: center;">
-                <h3 style="color: var(--danger); font-family: var(--font-display); margin-bottom: 8px;">Failed to load ROM data</h3>
+                <h3 style="color: var(--danger); font-family: var(--font-display); margin-bottom: 8px;">Failed to load build data</h3>
                 <p style="color: var(--text-secondary);">Device datasets could not be loaded.</p>
             </div>
         `;
@@ -704,7 +704,7 @@ function renderROMCards() {
     });
 
     if (counterEl) {
-        counterEl.textContent = `Showing ${filteredData.length} ROM${filteredData.length === 1 ? '' : 's'}`;
+        counterEl.textContent = `Showing ${filteredData.length} build${filteredData.length === 1 ? '' : 's'}`;
     }
 
     // Empty state
@@ -714,7 +714,7 @@ function renderROMCards() {
                 <div style="width: 56px; height: 56px; margin: 0 auto 16px auto; border-radius: 50%; background: var(--surface-card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-muted);">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                 </div>
-                <h3 style="font-family: var(--font-display); font-size: 1.3rem; color: var(--text); margin-bottom: 6px;">No matching ROMs found</h3>
+                <h3 style="font-family: var(--font-display); font-size: 1.3rem; color: var(--text); margin-bottom: 6px;">No matching builds found</h3>
                 <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 400px; margin: 0 auto 18px auto;">
                     ${currentSearchQuery ? `No builds match "${currentSearchQuery}".` : 'No items match your active filters.'}
                 </p>
@@ -948,10 +948,10 @@ function show404() {
                 <h1 style="font-family: var(--font-display); font-size: 6rem; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 10px;">404</h1>
                 <h2 style="font-family: var(--font-display); font-size: 1.8rem; color: var(--text); margin-bottom: 12px;">Build Not Found</h2>
                 <p style="color: var(--text-secondary); font-size: 1rem; max-width: 480px; margin-bottom: 30px; line-height: 1.6;">
-                    The ROM build you are searching for does not exist or has been relocated.
+                    The build you are searching for does not exist or has been relocated.
                 </p>
                 <button class="btn-dl primary" onclick="navigateHome()" style="padding: 12px 28px;">
-                    Back to All ROMs
+                    Back to All Builds
                 </button>
             </div>
         `;
@@ -994,7 +994,7 @@ function showNukedPopup() {
             </div>
             <h2 class="modal-popup-title danger">Build Withdrawn</h2>
             <p class="modal-popup-text">
-                This ROM build has been deprecated or nuked due to newer releases or critical issues. Details and files are no longer accessible.
+                This build has been deprecated or nuked due to newer releases or critical issues. Details and files are no longer accessible.
             </p>
             <div class="modal-actions-row">
                 <button class="btn-dl primary danger-btn" onclick="closeModal()">Understood</button>
@@ -1018,7 +1018,7 @@ function showWipPopup() {
             </div>
             <h2 class="modal-popup-title warning">Work in Progress</h2>
             <p class="modal-popup-text">
-                This ROM is actively under development and initial testing. Build details, changelogs, and downloads are not yet available.
+                This build is actively under development and initial testing. Build details, changelogs, and downloads are not yet available.
             </p>
             <div class="modal-actions-row">
                 <button class="btn-dl primary" onclick="closeModal()">Understood</button>
@@ -1269,7 +1269,7 @@ function viewDetail(id) {
 
     let downloadButtonHtml = (isUpcoming && !isUnlockedByYtta)
         ? `<button class="btn-dl secondary" onclick="showUpcomingPopup()" style="border-color: var(--accent);">Coming Soon</button>`
-        : `<button class="btn-dl primary" onclick="showDownloadWarningPopup()">${isUnlockedByYtta ? 'Download ROM (Debug Unlocked)' : 'Download ROM'}</button>`;
+        : `<button class="btn-dl primary" onclick="showDownloadWarningPopup()">${isUnlockedByYtta ? 'Download (Debug Unlocked)' : 'Download'}</button>`;
 
     let bannerBadgeHtml = isUpcoming
         ? (isUnlockedByYtta ? '<span class="badge-tag upcoming" style="background: var(--accent); color: #000; font-weight: 700; margin-bottom: 10px;">UNLOCKED PREVIEW</span>' : '<span class="badge-tag upcoming" style="margin-bottom: 10px;">UPCOMING</span>')

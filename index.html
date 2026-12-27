@@ -18,7 +18,7 @@
             } catch (e) {}
         })();
     </script>
-    <meta property="og:title" content="KyZone | Custom Android ROMs & Ports" />
+    <meta property="og:title" content="KyZone | Custom ROMs & Custom Kernels" />
     <meta property="og:description" content="High-performance custom ROMs, kernels, and vendor builds for Xiaomi & Redmi devices." />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
@@ -72,7 +72,7 @@
                     </svg>
                 </div>
                 <span class="nav-logo-text">KyZone</span>
-                <span class="nav-badge-pill">ROMs</span>
+                <span class="nav-badge-pill">ROMs &amp; Kernels</span>
             </div>
             <div class="nav-controls">
                 <div id="ytta-nav-badge" class="ytta-indicator-pill" style="display: none;" onclick="exitYttaMode()" title="Debug Mode Active - Click to exit">
@@ -121,7 +121,7 @@
         <div id="page-home" class="page active">
             <!-- Hero Showcase Section -->
             <div class="minimal-hero">
-                <h1 class="minimal-hero-title">KyZone <span>ROMs</span></h1>
+                <h1 class="minimal-hero-title">KyZone <span>ROMs &amp; Kernels</span></h1>
                 <div class="hero-actions">
                     <a href="garnet-thermal/" class="hero-sim-btn" title="Buka Simulasi Overheat Redmi Note 13 Pro 5G (garnet)">
                         <svg class="hero-sim-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -144,7 +144,7 @@
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="text" id="rom-search-input" placeholder="Search ROM or device..." aria-label="Search ROMs">
+                    <input type="text" id="rom-search-input" placeholder="Search ROM, kernel, or device..." aria-label="Search ROMs and kernels">
                     <kbd class="search-shortcut" title="Press / to search">/</kbd>
                     <button id="search-clear-btn" class="search-clear-btn hidden" aria-label="Clear search">&times;</button>
                 </div>
@@ -155,7 +155,7 @@
                     </div>
                     <div class="sort-control">
                         <label for="rom-sort-select" class="sort-label">Sort:</label>
-                        <select id="rom-sort-select" class="sort-dropdown" aria-label="Sort ROMs">
+                        <select id="rom-sort-select" class="sort-dropdown" aria-label="Sort builds">
                             <option value="newest">Newest First</option>
                             <option value="oldest">Oldest First</option>
                             <option value="name">Name (A-Z)</option>
@@ -168,7 +168,7 @@
             <!-- Section Label & Category Tabs -->
             <div class="section-header">
                 <div class="section-label-row">
-                    <h2 class="section-label">Available ROMs</h2>
+                    <h2 class="section-label">Available ROMs &amp; Kernels</h2>
                     <span class="results-counter" id="results-counter"></span>
                 </div>
                 <div class="filter-controls" id="home-device-filter-container">
@@ -192,17 +192,17 @@
                                 <line x1="19" y1="12" x2="5" y2="12"></line>
                                 <polyline points="12 19 5 12 12 5"></polyline>
                             </svg>
-                            <span>Back to ROMs</span>
+                            <span>Back to Home</span>
                         </div>
                         <div class="detail-breadcrumbs" id="detail-breadcrumbs"></div>
                     </div>
-                    <button class="btn-share-top" id="btn-share-rom" onclick="shareCurrentRom()" title="Copy link to this ROM">
+                    <button class="btn-share-top" id="btn-share-rom" onclick="shareCurrentRom()" title="Copy link to this build">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
                             <polyline points="16 6 12 2 8 6"></polyline>
                             <line x1="12" y1="2" x2="12" y2="15"></line>
                         </svg>
-                        <span>Share ROM</span>
+                        <span>Share</span>
                     </button>
                 </div>
                 <div id="detail-content"></div>
@@ -219,7 +219,7 @@
                     <a href="https://telegram.me/KyZoneee" target="_blank" rel="noopener noreferrer">Maintainer</a>
                 </div>
                 <p class="footer-disclaimer">
-                    Custom ROMs are developed independently. Flashing custom software involves risk.
+                    Custom ROMs and kernels are developed independently. Flashing custom software involves risk.
                     <br>&copy; <span id="footer-year">2026</span> KyZone Project. All rights reserved.
                 </p>
             </div>
@@ -288,7 +288,7 @@
                 </div>
                 <h2 class="modal-popup-title" style="font-size: 1.3rem;">Developer Access</h2>
                 <p class="modal-popup-text" style="font-size: 0.85rem; margin: 0 auto 14px auto; max-width: 270px;">
-                    Enter 4-digit PIN to access <strong>Debug Mode</strong> and unlock upcoming pre-release ROM builds.
+                    Enter 4-digit PIN to access <strong>Debug Mode</strong> and unlock upcoming pre-release builds.
                 </p>
 
                 <form id="ytta-pin-form" onsubmit="event.preventDefault(); verifyPin();" autocomplete="off">
@@ -352,6 +352,6 @@
     <script src="assets/js/garnet.js"></script>
     <script src="assets/js/earth.js"></script>
     <script src="assets/js/releases.js"></script>
-    <script src="assets/js/script.js"></script>
+    <script src="assets/js/script.js?v=20261227"></script>
 </body>
 </html>
